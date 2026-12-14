@@ -1,2 +1,2 @@
 # TRANSFORMACION
-Construyendome a mi mismi
+Construyendome a mi mismo
