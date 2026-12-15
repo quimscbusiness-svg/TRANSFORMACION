@@ -1,0 +1,20 @@
+{
+  "name": "transformacion",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Transformación: dieta, entreno, sueño y hábitos de cada día (PWA personal).",
+  "scripts": {
+    "serve": "http-server -p 4173 -c-1 -s .",
+    "icons": "node tools/make-icons.mjs . && node tools/make-splash.mjs",
+    "diet": "node tools/verify-diet.mjs",
+    "test": "node tools/verify-diet.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "5.0.13",
+    "@playwright/test": "1.63.0",
+    "http-server": "14.1.1",
+    "playwright": "1.63.0",
+    "sharp": "0.33.5"
+  }
+}

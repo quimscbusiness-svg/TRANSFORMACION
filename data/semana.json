@@ -1,0 +1,86 @@
+{
+ "schema": 2,
+ "updated": "2026-12-15",
+ "targets": {"kcal": [2750, 2850], "p": [120, 147], "g": [75, 90], "water_l": [2.5, 3]},
+ "nutrients_per_100g": {
+  "platano": {"kcal": 95, "p": 1.0, "g": 0.2, "hc": 20},
+  "avena": {"kcal": 372, "p": 13, "g": 7, "hc": 59},
+  "leche": {"kcal": 46, "p": 3.2, "g": 1.6, "hc": 4.7},
+  "huevo": {"kcal": 143, "p": 12.6, "g": 9.5, "hc": 0.7},
+  "skyr": {"kcal": 63, "p": 11, "g": 0.2, "hc": 4},
+  "manzana": {"kcal": 52, "p": 0.3, "g": 0.2, "hc": 12},
+  "nueces": {"kcal": 654, "p": 15.2, "g": 65.2, "hc": 7},
+  "pollo": {"kcal": 110, "p": 23, "g": 1.9, "hc": 0},
+  "arroz": {"kcal": 354, "p": 7, "g": 0.6, "hc": 79},
+  "verdura": {"kcal": 35, "p": 1.5, "g": 0.3, "hc": 5},
+  "aceite": {"kcal": 824, "p": 0, "g": 91.6, "hc": 0},
+  "ternera": {"kcal": 200, "p": 18.5, "g": 14, "hc": 0},
+  "pasta": {"kcal": 357, "p": 12.5, "g": 1.5, "hc": 70},
+  "tomtrit": {"kcal": 25, "p": 1.3, "g": 0.2, "hc": 4},
+  "patata": {"kcal": 77, "p": 2, "g": 0.1, "hc": 17},
+  "ensalada": {"kcal": 17, "p": 1, "g": 0.2, "hc": 3},
+  "pan": {"kcal": 245, "p": 9.5, "g": 3, "hc": 41},
+  "garbanzos": {"kcal": 114, "p": 7.3, "g": 2.4, "hc": 12.5},
+  "lentejas": {"kcal": 89, "p": 8.2, "g": 0.4, "hc": 10.7},
+  "cebolla": {"kcal": 40, "p": 1.1, "g": 0.1, "hc": 8},
+  "higado": {"kcal": 135, "p": 20.4, "g": 3.6, "hc": 3.9},
+  "costilla": {"kcal": 277, "p": 15.5, "g": 23.4, "hc": 0},
+  "atun": {"kcal": 105, "p": 24, "g": 0.8, "hc": 0},
+  "tomate": {"kcal": 18, "p": 0.9, "g": 0.2, "hc": 3.9},
+  "salmon": {"kcal": 208, "p": 20.4, "g": 13.4, "hc": 0},
+  "merluza": {"kcal": 89, "p": 17.3, "g": 2.6, "hc": 0}
+ },
+ "edible_fraction": {"costilla": 0.75},
+ "unit_g": {"huevo": 55},
+ "weeks": [
+  {
+   "week": "2026-12-21",
+   "label": "Plantilla v2 · hígado, costillas y lentejas",
+   "plates": {
+    "pre": {"name": "Plátano", "cat": "fruta", "items": [["Plátano", "1 (≈ 120 g)", "platano", 120]], "kcal": 114, "p": 1, "g": 0, "hc": 24},
+    "desayuno": {"name": "Avena con leche y 2 huevos", "cat": "desayuno", "items": [["Copos de avena", "120 g", "avena", 120], ["Leche semidesnatada", "300 ml", "leche", 300], ["Huevos", "2", "huevo", 2]], "kcal": 742, "p": 39, "g": 24, "hc": 86},
+    "desayuno_dom": {"name": "Avena con leche, plátano y 2 huevos", "cat": "desayuno", "items": [["Copos de avena", "120 g", "avena", 120], ["Leche semidesnatada", "300 ml", "leche", 300], ["Huevos", "2", "huevo", 2], ["Plátano", "1 (≈ 120 g)", "platano", 120]], "kcal": 856, "p": 40, "g": 24, "hc": 110},
+    "merienda": {"name": "Skyr con manzana y nueces", "cat": "lacteo", "items": [["Skyr natural", "150 g", "skyr", 150], ["Manzana", "1 (≈ 180 g)", "manzana", 180], ["Nueces", "30 g", "nueces", 30]], "kcal": 384, "p": 22, "g": 20, "hc": 30},
+    "pollo_arroz": {"name": "Pollo con arroz y verduras", "cat": "ave", "items": [["Pechuga de pollo", "140 g", "pollo", 140], ["Arroz", "160 g", "arroz", 160], ["Verdura para saltear", "200 g", "verdura", 200], ["Aceite de oliva virgen extra", "10 ml", "aceite", 10]], "kcal": 873, "p": 46, "g": 13, "hc": 136},
+    "bolonesa": {"name": "Boloñesa de ternera", "cat": "ternera", "items": [["Carne picada de ternera", "125 g", "ternera", 125], ["Pasta", "150 g", "pasta", 150], ["Tomate triturado", "150 g", "tomtrit", 150], ["Cebolla", "50 g", "cebolla", 50]], "kcal": 843, "p": 44, "g": 20, "hc": 115},
+    "lentejas": {"name": "Lentejas con ternera y patata", "cat": "legumbre", "items": [["Lentejas cocidas (escurridas)", "250 g", "lentejas", 250], ["Carne picada de ternera", "60 g", "ternera", 60], ["Patata", "300 g", "patata", 300], ["Tomate triturado", "100 g", "tomtrit", 100], ["Cebolla", "50 g", "cebolla", 50], ["Verdura para saltear", "100 g", "verdura", 100], ["Aceite de oliva virgen extra", "10 ml", "aceite", 10], ["Pan integral", "40 g", "pan", 40]], "kcal": 834, "p": 45, "g": 21, "hc": 107},
+    "garbanzos": {"name": "Garbanzos salteados con pollo y verduras", "cat": "legumbre", "items": [["Garbanzos cocidos (escurridos)", "280 g", "garbanzos", 280], ["Pechuga de pollo", "30 g", "pollo", 30], ["Verdura para saltear", "200 g", "verdura", 200], ["Pan integral", "120 g", "pan", 120], ["Aceite de oliva virgen extra", "10 ml", "aceite", 10]], "kcal": 799, "p": 42, "g": 21, "hc": 94},
+    "costillas": {"name": "Costillas de cerdo al horno con patatas", "cat": "cerdo", "items": [["Costillas de cerdo (con hueso)", "205 g", "costilla", 205], ["Patata", "500 g", "patata", 500], ["Ensalada (lechuga y tomate)", "150 g", "ensalada", 150], ["Pan integral", "50 g", "pan", 50]], "kcal": 959, "p": 40, "g": 38, "hc": 110, "freezer": "costilla"},
+    "pollo_patata": {"name": "Pollo al horno con patata y ensalada", "cat": "ave", "items": [["Pechuga de pollo", "110 g", "pollo", 110], ["Patata", "500 g", "patata", 500], ["Ensalada (lechuga y tomate)", "150 g", "ensalada", 150], ["Pan integral", "70 g", "pan", 70], ["Aceite de oliva virgen extra", "25 ml", "aceite", 25]], "kcal": 909, "p": 43, "g": 28, "hc": 118},
+    "tortilla": {"name": "Tortilla de patata y ensalada", "cat": "huevo", "items": [["Huevos", "3", "huevo", 3], ["Patata", "400 g", "patata", 400], ["Ensalada (lechuga y tomate)", "150 g", "ensalada", 150], ["Aceite de oliva virgen extra", "10 ml", "aceite", 10]], "kcal": 652, "p": 30, "g": 26, "hc": 74},
+    "salmon": {"name": "Salmón al horno con patata y verduras", "cat": "pescado", "items": [["Salmón", "140 g", "salmon", 140], ["Patata", "420 g", "patata", 420], ["Verdura para saltear", "200 g", "verdura", 200], ["Aceite de oliva virgen extra", "5 ml", "aceite", 5]], "kcal": 726, "p": 40, "g": 24, "hc": 81, "fish": true},
+    "merluza": {"name": "Merluza con patata y verduras", "cat": "pescado", "items": [["Merluza", "140 g", "merluza", 140], ["Patata", "540 g", "patata", 540], ["Verdura para saltear", "200 g", "verdura", 200], ["Aceite de oliva virgen extra", "15 ml", "aceite", 15]], "kcal": 734, "p": 38, "g": 19, "hc": 102, "fish": true},
+    "higado": {"name": "Hígado encebollado con arroz", "cat": "viscera", "items": [["Hígado de ternera", "160 g", "higado", 160], ["Cebolla", "150 g", "cebolla", 150], ["Arroz", "100 g", "arroz", 100], ["Aceite de oliva virgen extra", "10 ml", "aceite", 10], ["Tomate", "100 g", "tomate", 100]], "kcal": 730, "p": 42, "g": 16, "hc": 101, "freezer": "higado"},
+    "bocadillo": {"name": "Bocadillo de atún y tomate + manzana", "cat": "pescado", "items": [["Pan integral", "180 g", "pan", 180], ["Atún al natural (escurrido)", "80 g", "atun", 80], ["Tomate", "100 g", "tomate", 100], ["Manzana", "1 (≈ 180 g)", "manzana", 180]], "kcal": 637, "p": 38, "g": 7, "hc": 99}
+   },
+   "days": {"1": ["pre", "desayuno", "pollo_arroz", "merienda", "tortilla"], "2": ["pre", "desayuno", "bolonesa", "merienda", "salmon"], "3": ["pre", "desayuno", "pollo_arroz", "merienda", "tortilla"], "4": ["pre", "desayuno", "lentejas", "merienda", "merluza"], "5": ["pre", "desayuno", "garbanzos", "merienda", "higado"], "6": ["pre", "desayuno", "costillas", "merienda", "bocadillo"], "0": [null, "desayuno_dom", "pollo_patata", "merienda", "bocadillo"]},
+   "prep": {
+    "1": ["Táper del domingo · nevera", "Montada la noche antes", "Al momento · haz también la del miércoles"],
+    "2": ["Táper · a la nevera el lunes noche", "Montada la noche antes", "Hecha el lunes noche"],
+    "3": ["Táper · a la nevera el martes noche", "Montada la noche antes", "Tortilla del lunes"],
+    "4": ["Táper · a la nevera el miércoles noche", "Montada la noche antes", "Al momento (25 min)"],
+    "5": ["Al momento (10 min)", "Montada la noche antes", "Al momento (15 min) · hígado descongelado desde el jueves"],
+    "6": ["Al horno (45 min) · costillas descongeladas desde el viernes", "Al momento", "Al momento (5 min)"],
+    "0": ["Al horno durante el meal prep", "Al momento", "Al momento (5 min)"]
+   },
+   "evening": {
+    "0": ["Meal prep (≈ 75 min, mejor antes de comer): horno a 200 °C con 390 g de pechuga (280 g para los tápers y 110 g para la comida de hoy) y 500 g de patata.", "Arroz: 320 g en crudo. Verdura: 500 g salteada (400 g para los tápers de pollo y 100 g para las lentejas).", "Base de ternera: sofríe 100 g de cebolla con 10 ml de aceite, dora 185 g de carne picada y separa 2/3.", "Boloñesa (martes): esos 2/3 + 150 g de tomate triturado + 150 g de pasta cocida.", "Lentejas (jueves): el 1/3 restante + 100 g de tomate triturado, 300 g de patata en dados, 100 g de verdura, 250 g de lentejas cocidas y un vaso de agua; 20 min a fuego lento.", "Tápers: el del lunes a la nevera; martes, miércoles y jueves al congelador. Monta la merienda del lunes."],
+    "1": ["Haz 2 tortillas de patata (6 huevos y 800 g de patata): la de hoy y la del miércoles.", "Al horno: 140 g de salmón, 420 g de patata y 200 g de verdura para la cena del martes.", "Pasa el táper del martes del congelador a la nevera.", "Monta la merienda del martes."],
+    "2": ["Pasa el táper del miércoles a la nevera.", "Monta la merienda del miércoles."],
+    "3": ["Pasa el táper del jueves a la nevera.", "Monta la merienda del jueves."],
+    "4": ["Pasa 1 ración de hígado (160 g) del congelador a la nevera para mañana.", "Monta la merienda del viernes.", "Llega el menú nuevo: pasa la lista de la compra a tu madre."],
+    "5": ["Pasa 1 ración de costillas (205 g) del congelador a la nevera para mañana.", "Si ha llegado la compra con costillas o hígado: divide cada bandeja en 3 raciones, etiqueta con la fecha y congela."],
+    "6": ["Mañana toca meal prep: comprueba que esté toda la compra."]
+   },
+   "freezer": {"costilla": {"label": "Costillas de cerdo", "portion_g": 205, "per_tray": 3}, "higado": {"label": "Hígado de ternera", "portion_g": 160, "per_tray": 3}},
+   "shopping": {
+    "title": "Compra de la setmana del 21 al 27 de desembre",
+    "budget": "≈ 61 € (sense peix; inclou costella i fetge per a 3 setmanes)",
+    "budget_without_trays": "≈ 50 € (sense peix)",
+    "groups": {"PROTEÏNES": ["Pit de pollastre: 450 g", "Carn picada de vedella: 200 g", {"text": "Costelles de porc carnoses a daus: 1 safata de 620 g (per a 3 setmanes, es congela)", "freezer": "costilla"}, {"text": "Filets de fetge de vedella: 1 safata de 500 g (per a 3 setmanes, es congela)", "freezer": "higado"}, "Ous: 2 dotzenes", "Tonyina al natural: 2 llaunes", "Skyr natural: 7 unitats de 150 g", "Llet semidesnatada: 3 litres"], "HIDRATS": ["Flocs de civada: 1 kg", "Arròs: 500 g", "Pasta: 500 g (dura 3 setmanes)", "Patates: 3,5 kg", "Pa integral: 1 paquet gran (uns 650 g)", "Cigrons cuits: 1 pot gran", "Llenties cuites: 1 pot de 570 g"], "FRUITA I VERDURA": ["Plàtans: 7", "Pomes: 9", "Verdura congelada per saltejar: 1,1 kg", "Enciams: 2", "Tomàquets: 6", "Tomàquet triturat: 1 pot de 400 g", "Cebes: 2 grans"], "GREIXOS": ["Oli d'oliva verge extra: 1 litre (dura unes quantes setmanes)", "Nous: 1 bossa de 250 g"]},
+    "text": "PROTEÏNES\n- Pit de pollastre: 450 g\n- Carn picada de vedella: 200 g\n- Costelles de porc carnoses a daus: 1 safata de 620 g (per a 3 setmanes, es congela)\n- Filets de fetge de vedella: 1 safata de 500 g (per a 3 setmanes, es congela)\n- Ous: 2 dotzenes\n- Tonyina al natural: 2 llaunes\n- Skyr natural: 7 unitats de 150 g\n- Llet semidesnatada: 3 litres\n\nHIDRATS\n- Flocs de civada: 1 kg\n- Arròs: 500 g\n- Pasta: 500 g (dura 3 setmanes)\n- Patates: 3,5 kg\n- Pa integral: 1 paquet gran (uns 650 g)\n- Cigrons cuits: 1 pot gran\n- Llenties cuites: 1 pot de 570 g\n\nFRUITA I VERDURA\n- Plàtans: 7\n- Pomes: 9\n- Verdura congelada per saltejar: 1,1 kg\n- Enciams: 2\n- Tomàquets: 6\n- Tomàquet triturat: 1 pot de 400 g\n- Cebes: 2 grans\n\nGREIXOS\n- Oli d'oliva verge extra: 1 litre (dura unes quantes setmanes)\n- Nous: 1 bossa de 250 g",
+    "peixateria": "Salmó: 140 g (1 llom) · Lluç: 140 g (1 llom o filet)"
+   }
+  }
+ ]
+}
