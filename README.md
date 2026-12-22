@@ -12,6 +12,7 @@ App personal (PWA) para llevar cada día la **dieta, el entreno, el sueño y los
 - **Hoy**: tres anillos (comidas, hábitos, entreno y sueño), siguiente comida con cuenta atrás, agua por vasos, tareas de esta noche y registro del día.
 - **Dieta**: menú del día con macros frente al objetivo, lista de la compra con casillas y envío por WhatsApp, meal prep con **modo cocina** (temporizadores y pantalla encendida) y **congelador**.
 - **Semana, Mes y Progreso**: estados de cada día, resúmenes, rachas, peso con media de 7 días, sueño y medidas.
+- **Widgets de Claude**: recibe el agua, las comidas, el entreno y el estudio que marcas en los widgets del iPhone (se conecta en Ajustes con un código).
 - **Ajustes**: nombre, tema, copias de seguridad (JSON y CSV) e importación de semanas.
 
 ## Instalar

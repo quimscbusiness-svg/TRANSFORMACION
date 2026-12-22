@@ -1,9 +1,9 @@
 // Transformación · service worker v2. Al publicar código nuevo, sube VERSION (los datos de data/ no lo necesitan).
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const STATIC = `tf-static-${VERSION}`;
 const DATA = 'tf-data';
 const PRECACHE = [
-  './', './index.html', './css/app.css', './js/app.js', './manifest.webmanifest', './data/semana.json',
+  './', './index.html', './css/app.css', './js/app.js', './js/widgets.js', './manifest.webmanifest', './data/semana.json',
   './icon.svg', './mark.svg', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './icon-monochrome-512.png', './favicon-32.png',
   './fonts/barlow-condensed-600.woff2', './fonts/barlow-condensed-700.woff2', './fonts/barlow-condensed-800.woff2'

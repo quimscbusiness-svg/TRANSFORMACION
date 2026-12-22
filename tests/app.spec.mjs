@@ -159,6 +159,107 @@ test('agua por vasos: el décimo vaso son 2,5 L y marca la casilla de agua', asy
   expect((await st(page)).days['2026-12-21'].waterMl).toBe(2250);
 });
 
+// Servidor de lectura simulado: guarda lo que pide la app y responde con los totales que se le digan.
+async function fakeWidgets(page) {
+  const srv = { calls: [], dias: {}, status: 200 };
+  await page.route('https://*.supabase.co/**', async route => {
+    const b = JSON.parse(route.request().postData() || '{}'); srv.calls.push(b);
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' };
+    if (b.accion === 'conectar') return route.fulfill(b.codigo === 'BUENO' ? { status: 200, headers, json: { ok: true } } : { status: 403, headers, json: { ok: false } });
+    return route.fulfill({ status: srv.status, headers, json: srv.status === 200 ? { ok: true, dias: srv.dias } : { ok: false } });
+  });
+  return srv;
+}
+const D = '2026-12-21';
+const total = (o = {}) => ({ agua: 0, entreno: 0, sesiones: 0, estudio: 0, comidas: {}, ...o });
+async function connect(page) {
+  await page.click('button.gear');
+  await page.fill('#widgets-code', 'BUENO');
+  await page.click('[data-action=widgets-on]');
+  await expect(page.locator('#card-widgets')).toContainText('Conectados');
+}
+const sync = page => page.click('[data-action=widgets-sync]');
+
+test('widgets: un código malo no conecta y uno bueno trae los datos una sola vez', async ({ page }) => {
+  const srv = await fakeWidgets(page);
+  await open(page, { seed: { version: 2, days: {}, settings: { seenV2: true } } });
+  await page.click('button.gear');
+  await page.fill('#widgets-code', 'MALO'); await page.click('[data-action=widgets-on]');
+  await expect(page.locator('#toast')).toContainText('no es válido');
+  await expect(page.locator('#widgets-code')).toBeVisible();
+  srv.dias = { [D]: total({ agua: 3, entreno: 52, sesiones: 1, estudio: 50, comidas: { breakfast: true, lunch: false } }) };
+  await connect(page);
+  await expect.poll(async () => (await st(page)).days[D]?.waterMl).toBe(750);
+  await sync(page); await sync(page);
+  await expect(page.locator('#toast')).toContainText('al día');
+  let day = (await st(page)).days[D];
+  expect(day.waterMl).toBe(750);
+  expect(day.meals).toEqual({ breakfast: true, lunch: false, snack: false, dinner: false });
+  expect(day.training).toMatchObject({ completed: true, duration: 52 });
+  expect(day.study).toBe(50);
+  // Deshacer en el widget también deshace en la app
+  srv.dias = { [D]: total({ agua: 2 }) };
+  await sync(page);
+  await expect.poll(async () => (await st(page)).days[D].waterMl).toBe(500);
+  day = (await st(page)).days[D];
+  expect(day.meals.breakfast).toBe(false);
+  expect(day.training).toMatchObject({ completed: false, duration: null });
+  expect(day.study).toBe(0);
+  // Se conserva al recargar y no se repite
+  await page.reload(); await page.waitForSelector('#splash', { state: 'detached' });
+  await expect.poll(() => srv.calls.filter(c => c.accion === 'datos').length).toBeGreaterThan(4);
+  expect((await st(page)).days[D].waterMl).toBe(500);
+});
+
+test('widgets: lo apuntado a mano se respeta y nada propio sale del móvil', async ({ page }) => {
+  const srv = await fakeWidgets(page);
+  await open(page, { seed: { version: 2, days: {}, settings: { seenV2: true } } });
+  await page.click('.glass[data-n="4"]');
+  await page.fill('input[data-f="training.duration"]', '60');
+  await page.fill('input[data-f="notes"], textarea[data-f="notes"]', 'privado');
+  srv.dias = { [D]: total({ agua: 2, entreno: 45, sesiones: 1 }) };
+  await connect(page);
+  await expect.poll(async () => (await st(page)).days[D].waterMl).toBe(1500);
+  expect((await st(page)).days[D].training).toMatchObject({ completed: true, duration: 60 });
+  for (const c of srv.calls) expect(Object.keys(c).filter(k => !['accion', 'codigo', 'llave'].includes(k))).toEqual([]);
+  // La llave no entra en el estado (ni, por tanto, en la copia JSON)
+  const llave = srv.calls.find(c => c.accion === 'datos').llave;
+  expect(llave).toMatch(/^[0-9a-f]{64}$/);
+  expect(JSON.stringify(await st(page))).not.toContain(llave);
+});
+
+test('widgets: la comida del congelador gasta una ración y una llave retirada desconecta', async ({ page }) => {
+  const srv = await fakeWidgets(page);
+  await open(page, { at: '2026-12-26T15:00:00', seed: { version: 2, days: {}, freezer: { costilla: 3 }, settings: { seenV2: true } } });
+  srv.dias = { '2026-12-26': total({ comidas: { lunch: true } }) };
+  await connect(page);
+  await expect.poll(async () => (await st(page)).freezer.costilla).toBe(2);
+  srv.status = 401;
+  await sync(page);
+  await expect(page.locator('#widgets-code')).toBeVisible();
+  expect((await st(page)).days['2026-12-26'].meals.lunch).toBe(true);
+});
+
+test('widgets: no redibuja mientras se escribe y restaurar una copia vieja no pierde datos', async ({ page }) => {
+  const srv = await fakeWidgets(page);
+  await open(page, { seed: { version: 2, days: {}, settings: { seenV2: true } } });
+  await connect(page);
+  await page.click('#tabs [data-tab=hoy]');
+  await page.locator('textarea[data-f="notes"]').pressSequentially('hola');
+  srv.dias = { [D]: total({ agua: 4 }) };
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(async () => (await st(page)).days[D].waterMl).toBe(1000);
+  await expect(page.locator('textarea[data-f="notes"]')).toBeFocused();
+  await expect(page.locator('textarea[data-f="notes"]')).toHaveValue('hola');
+  await page.locator('textarea[data-f="notes"]').blur();
+  await expect(page.locator('.glass.on')).toHaveCount(4);
+  // Copia de antes de los widgets, con 1 vaso a mano: se recupera ese vaso y se vuelven a sumar los 4 del widget
+  await page.setInputFiles('#import-file', { name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 2, days: { [D]: { waterMl: 250 } } })) });
+  await page.click('[data-action=import-merge]');
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(async () => (await st(page)).days[D].waterMl).toBe(1250);
+});
+
 test('aparece el aviso de versión nueva cuando cambia el service worker', async ({ page }) => {
   const dir = mkdtempSync(join(tmpdir(), 'tf-'));
   cpSync(ROOT, dir, { recursive: true, filter: s => !/node_modules|test-results|playwright-report|\.git\b/.test(s) });

@@ -4,7 +4,8 @@
    Menú, compra y meal prep: data/semana.json (se actualiza cada jueves).
    ===================================================================== */
 
-const APP_VERSION = '2.0.0';
+import { conectado, conectar, desconectar, pedirTotales, aplicarTotales } from './widgets.js';
+const APP_VERSION = '2.1.0';
 const KEY = 'transformacion.v1';
 const WEEKS_KEY = 'transformacion.semana';
 const DAY_NAMES = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -134,7 +135,7 @@ function defaultState(){
   return {version:2, days:{}, measurements:{}, overrides:{},
     settings:{bedTarget:'22:00', wakeTarget:'05:00', week:{...DEFAULT_WEEK}, reminders:true, supplements:true,
       name:'Quim', theme:'auto', splash:true, haptics:true, lastBackup:null, seenV2:true},
-    shopping:null, freezer:{costilla:0, higado:0}, shopChecks:{}, importedWeeks:[], cookDone:{}, celebrated:null};
+    shopping:null, freezer:{costilla:0, higado:0}, shopChecks:{}, importedWeeks:[], cookDone:{}, celebrated:null, widgets:{seen:{}}};
 }
 let storageOK = true;
 let memoryOnly = false;
@@ -165,6 +166,8 @@ function migrate(s){
   out.importedWeeks = Array.isArray(s.importedWeeks) ? s.importedWeeks : [];
   out.cookDone = s.cookDone && typeof s.cookDone === 'object' ? s.cookDone : {};
   out.celebrated = s.celebrated || null;
+  // Lo último recibido de los widgets de Claude (v2.1): evita sumar dos veces.
+  out.widgets = {seen: s.widgets && s.widgets.seen && typeof s.widgets.seen === 'object' ? {...s.widgets.seen} : {}};
   out.version = 2;
   return out;
 }
@@ -195,7 +198,7 @@ function blankDay(){
     water:false, waterMl:0,
     training:{type:'', completed:false, duration:null, exercises:[], notes:''},
     habits:{mobility:false, sunlight:false, noCaffeine:false, prep:false, supplements:false},
-    weight:null, notes:'', sick:false, frz:{}
+    study:0, weight:null, notes:'', sick:false, frz:{}
   };
 }
 function normalizeDay(v){
@@ -207,6 +210,7 @@ function normalizeDay(v){
     water: ml >= 2500, waterMl: ml,
     training:{...b.training, ...(v.training||{}), exercises:Array.isArray(v.training?.exercises) ? v.training.exercises.map(e=>({name:e.name||'', sets:e.sets??'', reps:e.reps??'', load:e.load??''})) : []},
     habits:{...b.habits, ...(v.habits||{})},
+    study: Math.max(0, Math.round(Number(v.study) || 0)),
     weight: v.weight==null ? null : num(v.weight),
     notes: v.notes || '',
     sick: !!v.sick,
@@ -679,6 +683,10 @@ function renderHoy(){
     </div>
     <label class="field"><span>Sensaciones</span><textarea data-f="training.notes" placeholder="Energía, técnica, molestias…">${esc(tr.notes)}</textarea></label>
   </div>
+
+  <div class="card" style="--c:var(--teal)">
+    <h2><span class="tag"></span>Clase y estudio</h2>
+    <label class="field"><span>Minutos de clase o estudio</span><input inputmode="numeric" data-f="study" data-num value="${day.study || ''}" placeholder="0"></label></div>
 
   <div class="card" style="--c:var(--violet)">
     <h2><span class="tag"></span>Peso y notas</h2>
@@ -1241,6 +1249,14 @@ function renderAjustes(){
   <div class="card"><h2>Preferencias</h2>
     <label class="check"><input type="checkbox" data-s="reminders" ${state.settings.reminders?'checked':''}><span><b>Recordatorios visuales</b><span class="sub">Avisos en Hoy según la hora: sueño, cafeína, merienda, preparación, dormir</span></span></label>
     <label class="check"><input type="checkbox" data-s="supplements" ${state.settings.supplements?'checked':''}><span><b>Casilla de suplementos</b><span class="sub">Creatina y vitaminas en la lista de hábitos</span></span></label></div>
+  <div class="card" id="card-widgets"><h2>Widgets de Claude</h2>
+    ${conectado() ? `<div class="stat"><span>Estado</span><b>Conectados</b></div>
+    <div class="stat"><span>Última sincronización</span><b id="widgets-hora">${ultimaSync || '—'}</b></div>
+    <p class="small muted">Lo que marcas en los widgets entra aquí solo, unos segundos después de abrir la app. Lo que apuntas en la app no se envía a ningún sitio.</p>
+    <button class="list-btn center" data-action="widgets-sync">Sincronizar ahora</button>
+    <button class="list-btn center ghost" data-action="widgets-off">Desconectar</button>` : `<p class="small muted">Recibe el agua, las comidas, el entreno y el estudio que marcas en tus widgets. Escribe el código que te ha dado Claude.</p>
+    <label class="field"><span>Código de conexión</span><input id="widgets-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
+    <button class="list-btn primary center" data-action="widgets-on">Conectar</button>`}</div>
   <div class="card"><h2>Datos</h2>
     ${stale?`<div class="banner">${lb?`Tu última copia es del ${shortDate(lb)}.`:'Aún no has hecho ninguna copia.'} Haz una ahora y guárdala en Archivos o en la nube.</div>`:''}
     <p class="small muted">${memoryOnly?'⚠️ Este navegador no permite guardar: los datos se perderán al cerrar. Exporta antes de salir.':`Guardado en este dispositivo · ${nDays} día(s) registrados.${lb?` Última copia: ${shortDate(lb)}.`:''}`}</p>
@@ -1267,6 +1283,33 @@ function freezePastPlan(){
 function applyTheme(){
   const t = state.settings.theme;
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+}
+
+/* ======================= Widgets de Claude ======================= */
+let ultimaSync = '', syncing = false, renderPendiente = false;
+const escribiendo = () => { const el = document.activeElement; return !!el && view.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'checkbox'; };
+async function syncWidgets(manual = false){
+  if (syncing || memoryOnly || !conectado()) return;
+  syncing = true;
+  try{
+    const r = await pedirTotales();
+    if (!r){ if (manual) toast('No se ha podido sincronizar'); return; }
+    if (r.caducada){ toast('Los widgets se han desconectado'); if (tab === 'ajustes') render(); return; }
+    const n = new Date(); ultimaSync = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+    const h = document.getElementById('widgets-hora'); if (h) h.textContent = ultimaSync;
+    if (aplicarTotales(state, r.dias, {ensureDay, applyFreezer})){
+      save();
+      if (escribiendo()) renderPendiente = true; else renderKeepScroll();
+      toast('Actualizado desde tus widgets');
+    } else if (manual) toast('Todo está al día');
+  } finally { syncing = false; }
+}
+function initWidgets(){
+  syncWidgets();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncWidgets(); });
+  window.addEventListener('online', () => syncWidgets());
+  view.addEventListener('focusout', () => setTimeout(() => { if (renderPendiente && !escribiendo()){ renderPendiente = false; renderKeepScroll(); } }, 0));
+  setInterval(() => { if (!document.hidden) syncWidgets(); }, 20000);
 }
 
 /* ======================= Novedades ======================= */
@@ -1375,16 +1418,16 @@ function csvMonth(y, m){
   lines.push(`Peso medio (kg);${c(s.wMean)}`); lines.push(`Peso mínimo (kg);${c(s.wMin)}`); lines.push(`Peso máximo (kg);${c(s.wMax)}`);
   lines.push(`Días con todos los hábitos;${s.allHabits}`); lines.push(`Racha más larga (días);${s.longest}`);
   lines.push('');
-  lines.push('Fecha;Día;Estado;Cumplimiento (%);Desayuno;Comida;Merienda;Cena;Agua (ml);Movilidad;Luz natural;Sin cafeína;Preparación;Suplementos;Sesión planificada;Sesión hecha;Completada;Duración (min);Acostarse;Levantarse;Horas de sueño;Calidad;Peso (kg);Baja;Notas');
+  lines.push('Fecha;Día;Estado;Cumplimiento (%);Desayuno;Comida;Merienda;Cena;Agua (ml);Movilidad;Luz natural;Sin cafeína;Preparación;Suplementos;Sesión planificada;Sesión hecha;Completada;Duración (min);Acostarse;Levantarse;Horas de sueño;Calidad;Peso (kg);Baja;Notas;Estudio (min)');
   const today = todayISO(), last = monthEnd(y,m);
   for (let d = monthStart(y,m); d <= last && d <= today; d = addDays(d,1)){
     const x = getDay(d), st = dayStatus(d);
-    if (!x){ const r = new Array(25).fill(''); r[0] = d; r[1] = DAY_NAMES[weekday(d)]; r[2] = STATUS_LABEL[st]; r[14] = plannedFor(d); lines.push(r.map(c).join(';')); continue; }
+    if (!x){ const r = new Array(26).fill(''); r[0] = d; r[1] = DAY_NAMES[weekday(d)]; r[2] = STATUS_LABEL[st]; r[14] = plannedFor(d); lines.push(r.map(c).join(';')); continue; }
     lines.push([d, DAY_NAMES[weekday(d)], STATUS_LABEL[st], x.sick?'':Math.round(dayPct(d,x)*100),
       yes(x.meals.breakfast), yes(x.meals.lunch), yes(x.meals.snack), yes(x.meals.dinner), x.waterMl,
       yes(x.habits.mobility), yes(x.habits.sunlight), yes(x.habits.noCaffeine), yes(x.habits.prep), yes(x.habits.supplements),
       plannedFor(d), x.training.type, yes(x.training.completed), x.training.duration, x.sleep.bed, x.sleep.wake, x.sleep.hours, x.sleep.quality,
-      x.weight, yes(x.sick), x.notes].map(c).join(';'));
+      x.weight, yes(x.sick), x.notes, x.study].map(c).join(';'));
   }
   deliver(`transformacion-resumen-${y}-${pad(m+1)}.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
 }
@@ -1480,13 +1523,15 @@ document.addEventListener('click', e => {
     case 'week-reset': freezePastPlan(); state.settings.week = {...DEFAULT_WEEK}; save(); render(); toast('Semana del plan restablecida'); break;
     case 'export-json': exportJSON(); if (tab === 'ajustes') render(); break;
     case 'import-json': document.getElementById('import-file').click(); break;
-    case 'import-merge': if (pendingImport){ Object.assign(state.days, pendingImport.days); Object.assign(state.measurements, pendingImport.measurements || {}); Object.assign(state.overrides, pendingImport.overrides || {}); save(); closeModal(); render(); toast('Copia combinada'); } break;
+    case 'import-merge': if (pendingImport){ Object.assign(state.days, pendingImport.days); Object.assign(state.measurements, pendingImport.measurements || {}); Object.assign(state.overrides, pendingImport.overrides || {});
+      for (const d of Object.keys(pendingImport.days)){ const w = pendingImport.widgets.seen[d]; if (w) state.widgets.seen[d] = w; else delete state.widgets.seen[d]; }
+      save(); closeModal(); render(); toast('Copia combinada'); } break;
     case 'import-replace': if (pendingImport){ pendingImport.settings.seenV2 = true; state = pendingImport; applyTheme(); save(); rebuildWeeks(); closeModal(); render(); toast('Datos reemplazados'); } break;
-    case 'wipe': openModal(`<h2>Borrar todos los datos</h2><p>Se borrarán todos los días, medidas y ajustes de este dispositivo. No se puede deshacer.</p>
+    case 'wipe': openModal(`<h2>Borrar todos los datos</h2><p>Se borrarán todos los días, medidas y ajustes de este dispositivo, y se desconectarán los widgets. No se puede deshacer.</p>
       <label class="field"><span>Escribe BORRAR para confirmar</span><input id="wipe-confirm" autocomplete="off"></label>
       <button class="danger list-btn" data-action="wipe-do" style="text-align:center">Borrar definitivamente</button>
       <button class="ghost list-btn" data-action="close" style="text-align:center">Cancelar</button>`); break;
-    case 'wipe-do': if ((document.getElementById('wipe-confirm').value||'').trim().toUpperCase() === 'BORRAR'){ state = defaultState(); save(); rebuildWeeks(); applyTheme(); closeModal(); selDate = todayISO(); render(); toast('Datos borrados'); } else toast('Escribe BORRAR para confirmar'); break;
+    case 'wipe-do': if ((document.getElementById('wipe-confirm').value||'').trim().toUpperCase() === 'BORRAR'){ desconectar(); state = defaultState(); save(); rebuildWeeks(); applyTheme(); closeModal(); selDate = todayISO(); render(); toast('Datos borrados'); } else toast('Escribe BORRAR para confirmar'); break;
     case 'copy-text': { const t = document.getElementById('copy-text'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(()=>toast('Copiado'), ()=>{ document.execCommand && document.execCommand('copy'); toast('Copiado'); }); break; }
     case 'close': closeModal(); break;
     case 'shop-copy': copyText(shoppingMessage()); break;
@@ -1510,6 +1555,11 @@ document.addEventListener('click', e => {
     case 'theme': state.settings.theme = el.dataset.t; applyTheme(); save(); render(); break;
     case 'check-update': if (window.__checkForUpdate){ window.__checkForUpdate(); toast('Buscando actualización…'); } else toast('Las actualizaciones solo funcionan en la app instalada'); break;
     case 'show-news': showNews(); break;
+    case 'widgets-on': { const code = (document.getElementById('widgets-code').value || '').trim(); if (!code){ toast('Escribe el código'); break; }
+      el.disabled = true; el.textContent = 'Conectando…';
+      conectar(code).then(async r => { toast(r.msg); if (r.ok) await syncWidgets(); if (tab === 'ajustes') render(); }); break; }
+    case 'widgets-sync': syncWidgets(true); break;
+    case 'widgets-off': desconectar(); render(); toast('Widgets desconectados'); break;
     case 'news-backup': exportJSON(); closeModal(); break;
   }
 });
@@ -1570,6 +1620,7 @@ async function boot(){
     S.ready();
   } else if (!state.settings.seenV2) showNews();
   initUpdates();
+  initWidgets();
 }
 setInterval(() => { if (tab === 'hoy') refreshHoyLive(); }, 60000);
 // Guarda lo pendiente al salir y recarga si otra pestaña ha cambiado los datos.

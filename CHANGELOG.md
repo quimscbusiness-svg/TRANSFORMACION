@@ -1,5 +1,11 @@
 # Cambios
 
+## 2.1.0 · 22-12-2026
+- Conexión opcional con los widgets de Claude: agua, comidas, entreno y estudio entran solos al abrir la app. Se activa en Ajustes con un código de un solo uso.
+- La app solo lee totales por día; tus registros no se envían a ningún sitio y la llave no sale en las copias.
+- Hoy: apartado nuevo «Clase y estudio» (minutos), también en el CSV.
+- Pruebas nuevas de la conexión (32 en total).
+
 ## 2.0.0 · 15-12-2026
 - Dieta v2: hígado de ternera, costillas de cerdo, lentejas y garbanzos; los 7 días dentro de 2.750–2.850 kcal, 120–147 g de proteína y 75–90 g de grasa (`npm run diet`).
 - La semana de dieta vive en `data/semana.json` (se actualiza sin tocar el código) y se puede importar pegando el código de Claude.
